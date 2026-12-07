@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SchedLab: Simulator Penjadwalan CPU</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Source+Serif+4:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0E0E10;--sf:#1A1A1D;--fg:#F4EFE6;--mu:#8A8478;--ac:#C9A24B;--bd:#2D2D32;--wn:#C9A24B;--wb:rgba(201,162,75,.1);--wd:#C9A24B;--ok:#9DB08C;--ob:rgba(157,176,140,.1);--er:#E08B7A;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 Poppins,system-ui,-apple-system,"Segoe UI",sans-serif}
+body::before{content:"";position:fixed;top:-12rem;right:-10rem;width:34rem;height:34rem;border-radius:50%;background:#141416;z-index:-1}
+main{max-width:62rem;margin:0 auto;padding:1.5rem 1.1rem 3rem}
+.eb{display:flex;align-items:center;gap:.9rem;font-weight:600;font-size:.8rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ac)}.eb i{flex:1;height:1px;background:var(--ac);opacity:.6}
+.eb b,.tag{font-weight:600;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ac);border:1px solid var(--ac);border-radius:999px;padding:.25rem .8rem}
+h1{font-size:clamp(2.2rem,6vw,3.4rem);line-height:1.1;margin:.6rem 0 .2rem;letter-spacing:-.02em}
+.lead{font-family:"Source Serif 4",Georgia,serif;font-size:1.3rem;color:var(--fg);margin:.2rem 0}
+.nv{display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0 .4rem}.nv a{color:var(--fg);text-decoration:none;border:1px solid var(--bd);border-radius:999px;padding:.35rem 1rem;font-size:.85rem}.nv a:hover{border-color:var(--ac);color:var(--ac)}
+h2{display:flex;align-items:center;gap:.8rem;margin:2.4rem 0 .8rem;font-weight:600;font-size:.82rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ac)}h2::after{content:"";flex:1;height:1px;background:var(--ac);opacity:.5}
+h3{font:600 1.15rem "Source Serif 4",Georgia,serif;margin:0 0 .4rem}
+p{margin:.4rem 0}.mu{color:var(--mu);font-size:.9rem}
+.sc{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.7rem}
+button,select,input{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:.45rem .8rem}
+button{cursor:pointer;border-radius:999px}button:hover{border-color:var(--ac)}button:disabled{opacity:.4;cursor:default}
+.c{text-align:left;padding:.8rem 1rem;border-radius:16px;background:var(--sf)}.c.on{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}.c b{display:block;font-weight:600}
+.go{background:var(--ac);color:#0E0E10;border-color:var(--ac);font-weight:600;padding:.55rem 1.6rem}.go:hover{background:var(--ac);opacity:.9}
+input[type=number]{width:5.5rem}input:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{padding:.55rem .7rem;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}th{color:var(--ac);font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;font-weight:600}td.n,th.n{text-align:right}
+.sw{overflow-x:auto;background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:.3rem .6rem}.row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-top:.9rem}
+.x{color:var(--er);padding:.2rem .7rem}#err{color:var(--er);min-height:1.4em}
+.note{border-left:3px solid var(--ac);background:var(--sf);padding:.6rem 1rem;margin-top:.9rem;font-size:.9rem;border-radius:0 12px 12px 0}
+.gantt{display:flex;height:58px;border-radius:14px;overflow:hidden;margin-top:.5rem;border:1px solid var(--bd)}
+.seg{display:grid;place-items:center;font-weight:600;color:#0E0E10;background:var(--c);border-right:2px solid var(--bg);min-width:0}
+.seg.idle{background:repeating-linear-gradient(135deg,var(--sf) 0 6px,var(--bd) 6px 7px);color:var(--mu);font-weight:400;font-size:.8rem}
+.tk{position:relative;height:1.4rem;font-size:.8rem;color:var(--mu)}.tk i{position:absolute;transform:translateX(-50%);font-style:normal}
+.al{border:1px solid var(--wd);background:var(--wb);color:var(--ac);padding:.7rem 1rem;margin-top:.9rem;border-radius:14px}.al.ok{border-color:var(--ok);background:var(--ob);color:var(--ok)}.al ul{margin:.3rem 0 0;padding-left:1.2rem}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:.6rem;margin:.8rem 0}.sum div{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:.7rem .9rem;color:var(--mu);font-size:.8rem}.sum b{display:block;font-size:1.4rem;color:var(--fg)}
+details{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:.6rem 1rem}summary{cursor:pointer;font-weight:600}.st p{margin:.4rem 0;font-size:.9rem}
+tr.sel td{background:rgba(201,162,75,.08)}td.b{font-weight:700;color:var(--ac)}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:.8rem;margin-top:.8rem}.cd{background:var(--sf);border:1px solid var(--bd);border-radius:18px;padding:1rem 1.2rem}.cd ul{margin:.3rem 0;padding-left:1.1rem}.cd li{margin:.2rem 0}
+.fm{font-family:"Source Serif 4",Georgia,serif;font-size:1.05rem;color:var(--ac)}footer{margin-top:2.5rem;color:var(--mu);font-size:.8rem;border-top:1px solid var(--bd);padding-top:1rem}
+</style></head>
+<body><main>
+<div class="eb"><span>Media belajar 01</span><i></i><b>Sistem Operasi</b></div>
+<h1>SchedLab</h1>
+<p class="lead">Simulator penjadwalan CPU</p>
+<p class="mu">FIFO/FCFS, SJF, SRTF, dan Round Robin. Isi data proses, lihat Gantt Chart, langkah perhitungan, perbandingan algoritma, serta teori pendukung dari jurnal dan buku teks.</p>
+<p class="mu">Kelompok 10 &middot; Dosen pengampu: Dr. Zulfahmi Indra, S.Si., M.Cs.</p>
+<nav class="nv"><a href="#simulator">Simulator</a><a href="#teori">Teori dan rumus</a><a href="#sumber">Sumber rujukan</a><a href="#tim">Tim penyusun</a></nav>
+
+<h2 id="simulator">Contoh kasus</h2>
+<p class="mu">Enam skenario siap pakai: 2 non-preemptive, 2 preemptive, dan 2 dengan CPU idle. Tiap skenario dilengkapi penjelasan konsep dan rujukannya.</p>
+<div class="sc" id="sc"></div>
+
+<h2>Input proses</h2>
+<div class="sw"><table><thead><tr><th>Proses</th><th>Arrival Time (AT)</th><th>Burst Time (BT)</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="row"><label>Algoritma <select id="al"><option value="fcfs">FIFO / FCFS (non-preemptive)</option><option value="sjf">SJF (non-preemptive)</option><option value="srtf">SRTF (preemptive)</option><option value="rr">Round Robin (preemptive)</option></select></label>
+<label id="ql" hidden>Quantum <input type="number" id="q" min="1" max="20" value="3"></label>
+<button id="add">+ Tambah proses</button><button id="rst">Reset</button><button class="go" id="go">Proses</button></div>
+<div id="err" role="alert"></div><div id="nt"></div>
+
+<div id="out" hidden>
+<h2>Gantt Chart <span class="tag" id="ty"></span></h2>
+<div class="gantt" id="gt"></div><div class="tk" id="tk"></div>
+<div id="cv"></div>
+
+<h2>Hasil perhitungan</h2>
+<div class="sum" id="tl"></div>
+<div class="sw"><table><thead><tr><th>Proses</th><th class="n">AT</th><th class="n">BT</th><th class="n">ST</th><th class="n">CT</th><th class="n">TAT</th><th class="n">WT</th><th class="n">RT</th></tr></thead><tbody id="rs"></tbody></table></div>
+
+<h2>Langkah perhitungan</h2>
+<details open><summary>Tampilkan rumus dengan angka</summary><div class="st" id="stp"></div></details>
+
+<h2>Perbandingan algoritma pada data yang sama</h2>
+<div class="sw"><table><thead><tr><th>Algoritma</th><th>Jenis</th><th class="n">Rata-rata WT</th><th class="n">Rata-rata TAT</th><th class="n">Rata-rata RT</th><th class="n">WT maks</th><th class="n">Pergantian proses</th><th class="n">Utilisasi</th></tr></thead><tbody id="cmp"></tbody></table></div>
+<p class="mu">Angka tebal berwarna emas adalah nilai terbaik pada kolomnya. Baris yang disorot adalah algoritma yang sedang dipilih. Pergantian proses adalah berapa kali CPU berpindah dari satu proses ke proses lain.</p>
+<div class="note" id="cc"></div>
+</div>
+
+<h2 id="teori">Teori dan rumus</h2>
+<p class="mu">Definisi dan rumus metrik mengikuti Silberschatz dkk. (2018). Rumus WT = ST − AT dan RT = WT pada FCFS juga dipakai oleh Ramadana dkk. (2026).</p>
+<div class="sw"><table><thead><tr><th>Metrik</th><th>Rumus</th><th>Makna</th></tr></thead><tbody>
+<tr><td>Turnaround time (TAT)</td><td class="fm">TAT = CT − AT</td><td>Total waktu proses berada di sistem sejak tiba sampai selesai</td></tr>
+<tr><td>Waiting time (WT)</td><td class="fm">WT = TAT − BT = ST − AT</td><td>Total waktu menunggu di antrean siap (bentuk kedua berlaku untuk non-preemptive)</td></tr>
+<tr><td>Response time (RT)</td><td class="fm">RT = ST − AT</td><td>Selang antara tiba dan pertama kali dilayani; pada FCFS nilainya sama dengan WT</td></tr>
+<tr><td>Throughput</td><td class="fm">proses ÷ total waktu</td><td>Banyaknya proses yang selesai per satuan waktu</td></tr>
+<tr><td>Utilisasi CPU</td><td class="fm">(waktu sibuk ÷ total waktu) × 100%</td><td>Persentase waktu CPU benar-benar bekerja</td></tr></tbody></table></div>
+<p class="mu">AT (arrival time) = saat proses tiba di antrean siap. BT (burst time) = lama proses memerlukan CPU. ST (start time) = saat proses pertama kali memperoleh CPU. CT (completion time) = saat proses selesai.</p>
+<div class="g2">
+<div class="cd"><h3>Non-preemptive</h3><p>Setelah CPU diberikan, proses memegangnya sampai selesai atau berpindah ke keadaan menunggu (misalnya I/O). Penjadwal tidak dapat merebutnya (Silberschatz dkk., 2018).</p><ul><li>Contoh: FIFO/FCFS, SJF non-preemptive (Kocaleva Vitanova dkk., 2026)</li><li>Sederhana dan murah, tetapi proses panjang dapat menahan proses lain</li><li>Jenis penjadwalan ditentukan oleh empat keadaan saat penjadwal harus memutuskan (Goel &amp; Garg, 2012)</li></ul></div>
+<div class="cd"><h3>Preemptive</h3><p>CPU dapat diambil dari proses yang berjalan sebelum selesai, misalnya saat quantum habis atau saat proses berprioritas lebih tinggi atau ber-BT lebih pendek tiba (Silberschatz dkk., 2018).</p><ul><li>Contoh: Round Robin, SRTF (Kocaleva Vitanova dkk., 2026)</li><li>Round Robin dapat dipandang sebagai versi preemptive dari FCFS (Ramadana dkk., 2026)</li><li>Lebih responsif untuk sistem interaktif, tetapi menambah overhead pergantian konteks</li></ul></div>
+<div class="cd"><h3>Waktu idle CPU</h3><p>Selang waktu ketika CPU tidak mengerjakan proses karena antrean siap kosong. Pada FCFS, idle terjadi bila AT proses berikutnya lebih besar daripada waktu selesai proses sebelumnya.</p><p class="fm">ST = maks(CT proses sebelumnya, AT)</p><p>Aturan ini dipakai Ramadana dkk. (2026), dan simulasi Hidayatulloh dkk. (2025) juga menanganinya. Idle tidak dihitung sebagai waktu tunggu, tetapi menurunkan utilisasi. Contoh: P1 (AT 0, BT 2) lalu P2 (AT 5, BT 3). CPU idle pada 2–5, WT P2 = 0, utilisasi 5 ÷ 8 × 100% = 62,5%.</p></div>
+<div class="cd"><h3>FIFO / FCFS</h3><p>Proses ditempatkan pada antrean menurut urutan kedatangan, dan CPU diberikan kepada proses di kepala antrean (Rizal &amp; Hasibuan, 2022). Antrean ini dapat diimplementasikan efisien dengan struktur data deque (Hidayatulloh dkk., 2025).</p><ul><li>Kelebihan: mudah dipahami, tanpa pergantian konteks akibat preemption, tidak ada starvation (Goel &amp; Garg, 2012), adil dan tidak memerlukan informasi ukuran proses (Van Houdt, 2022)</li><li>Kekurangan: rata-rata WT sering tinggi dan bergantung urutan kedatangan; proses panjang dapat memonopoli CPU (Goel &amp; Garg, 2012)</li><li>Convoy effect: proses pendek tertahan di belakang proses panjang (Tanenbaum &amp; Bos, 2015; Sambath dkk., 2020)</li></ul></div>
+<div class="cd"><h3>SJF, SRTF, dan Round Robin</h3><ul><li>SJF memilih proses dengan BT terpendek. Ia menurunkan waktu tunggu, tetapi memerlukan estimasi BT dan berisiko starvation (Vega dkk., 2026)</li><li>SRTF adalah versi preemptive dari SJF: proses baru yang sisa waktunya lebih pendek merebut CPU (Kocaleva Vitanova dkk., 2026)</li><li>Round Robin membagi CPU dengan quantum. Respons membaik, dengan biaya pergantian proses yang lebih banyak (Putra dkk., 2021; Kocaleva Vitanova dkk., 2026)</li></ul></div>
+<div class="cd"><h3>Pada sistem nyata</h3><p>FIFO murni jarang menjadi penjadwal utama sistem operasi interaktif, tetapi prinsipnya masih ada, misalnya pada kebijakan real-time SCHED_FIFO di Linux yang menjalankan proses tanpa pembagian waktu (The Linux man-pages project, n.d.).</p><p>Linux modern memakai pendekatan adaptif seperti CFS, dan algoritma klasik berfungsi sebagai tolok ukur (Azzam &amp; Siregar, 2025).</p></div>
+</div>
+
+<h2 id="sumber">Sumber rujukan</h2>
+<p class="mu">Sumber yang dipakai untuk menjelaskan konsep pada halaman ini, dari Critical Journal Review mata kuliah Sistem Operasi.</p>
+<div class="sw"><table><thead><tr><th>Sumber</th><th>Dipakai untuk menjelaskan</th></tr></thead><tbody>
+<tr><td>Silberschatz, Galvin, &amp; Gagne (2018)</td><td>Metrik penjadwalan, preemptive dan non-preemptive, sifat FCFS</td></tr>
+<tr><td>Tanenbaum &amp; Bos (2015)</td><td>Convoy effect pada FCFS</td></tr>
+<tr><td>Goel &amp; Garg (2012)</td><td>Keadaan keputusan penjadwalan, karakteristik FCFS (tanpa starvation, proses panjang memonopoli CPU)</td></tr>
+<tr><td>Rizal &amp; Hasibuan (2022)</td><td>Cara kerja FCFS: proses diurutkan menurut arrival time, lalu WT dan TAT dihitung</td></tr>
+<tr><td>Putra dkk. (2021)</td><td>Metrik TAT dan WT, serta pengaruh quantum pada Round Robin</td></tr>
+<tr><td>Ramadana dkk. (2026)</td><td>ST = maks(CT sebelumnya, AT), RT = WT pada FCFS, Round Robin sebagai versi preemptive FCFS</td></tr>
+<tr><td>Hidayatulloh dkk. (2025)</td><td>Antrean FIFO dengan struktur data deque, penanganan waktu idle, utilisasi, dan throughput</td></tr>
+<tr><td>Sambath dkk. (2020)</td><td>Convoy effect dan gagasan mengurangi dampaknya</td></tr>
+<tr><td>Kocaleva Vitanova dkk. (2026)</td><td>Kebijakan non-preemptive (FCFS, SJF) dan preemptive (SRTF, RR), serta biaya pergantian proses</td></tr>
+<tr><td>Vega dkk. (2026)</td><td>SJF memerlukan estimasi BT dan berisiko starvation</td></tr>
+<tr><td>Azzam &amp; Siregar (2025)</td><td>Algoritma klasik sebagai tolok ukur dan pendekatan adaptif pada Linux</td></tr>
+<tr><td>Van Houdt (2022)</td><td>FCFS dari sudut pandang teori antrean: adil dan tidak memerlukan informasi ukuran proses</td></tr>
+<tr><td>The Linux man-pages project (n.d.)</td><td>Kebijakan SCHED_FIFO pada Linux</td></tr></tbody></table></div>
+<h2 id="tim">Tim penyusun</h2>
+<div class="g2">
+<div class="cd"><h3>Dosen pengampu</h3><p>Dr. Zulfahmi Indra, S.Si., M.Cs.</p><p class="mu">Mata kuliah Sistem Operasi<br>Program Studi Ilmu Komputer, Jurusan Matematika<br>Fakultas Matematika dan Ilmu Pengetahuan Alam<br>Universitas Negeri Medan, 2026</p></div>
+<div class="cd"><h3>Kelompok 10</h3><table><thead><tr><th>Nama</th><th>NIM</th></tr></thead><tbody>
+<tr><td>Andreas Tumpal Daniel Sianturi</td><td>4252550002</td></tr>
+<tr><td>Christian Arga Capah</td><td>4253250046</td></tr>
+<tr><td>Dev Reynaldi Simanjuntak</td><td>4253550008</td></tr>
+<tr><td>Yobel Hizkia Sijabat</td><td>4253550004</td></tr></tbody></table></div>
+</div>
+<footer>Disusun dari Critical Journal Review &ldquo;Penjadwalan FIFO (First-In, First-Out) pada Sistem Operasi&rdquo;, Program Studi Ilmu Komputer, Universitas Negeri Medan, 2026. Daftar pustaka lengkap ada pada laporan CJR.</footer>
+</main>
+<script>
+const S=[
+{k:'Non-preemptive',n:'Convoy effect',a:'fcfs',d:[[0,12],[0,2],[0,3],[0,2],[0,6]],i:'Proses terpanjang (P1, BT 12) berada paling depan, sehingga proses pendek harus menunggu sampai P1 selesai. Inilah convoy effect pada FCFS (Goel &amp; Garg, 2012; Sambath dkk., 2020).'},
+{k:'Non-preemptive',n:'Kedatangan tidak berurutan',a:'fcfs',d:[[0,2],[2,4],[6,7],[3,9]],i:'FCFS melayani menurut arrival time, bukan menurut urutan penulisan: urutannya P1, P2, P4, P3. Proses diurutkan berdasarkan kedatangan lebih dulu, lalu WT dan TAT dihitung (Rizal &amp; Hasibuan, 2022).'},
+{k:'Preemptive',n:'Round Robin quantum 4',a:'rr',q:4,d:[[0,3],[0,5],[0,11],[0,9],[0,7]],i:'Round Robin memberi tiap proses jatah waktu (quantum), lalu mengembalikannya ke belakang antrean bila belum selesai. Respons lebih baik, tetapi pergantian proses lebih banyak (Putra dkk., 2021; Silberschatz dkk., 2018).'},
+{k:'Preemptive',n:'SRTF merebut CPU',a:'srtf',d:[[0,8],[1,4],[2,2],[3,1]],i:'Pada SRTF, proses yang tiba dengan sisa waktu lebih pendek merebut CPU dari proses yang sedang berjalan. Ini contoh preemption (Silberschatz dkk., 2018; Kocaleva Vitanova dkk., 2026).'},
+{k:'Idle',n:'Idle di tengah',a:'fcfs',d:[[0,2],[5,3]],i:'CPU menganggur karena proses berikutnya belum tiba. Waktu mulai proses = maks(CT sebelumnya, AT), dan idle menurunkan utilisasi, bukan waktu tunggu (Ramadana dkk., 2026).'},
+{k:'Idle',n:'Dua celah idle',a:'fcfs',d:[[2,3],[8,2],[10,4]],i:'Idle dapat terjadi di awal (belum ada proses yang tiba) maupun di tengah. Utilisasi = waktu sibuk ÷ total waktu (Ramadana dkk., 2026; Hidayatulloh dkk., 2025).'}];
+const C=['#C9A24B','#E8D9B0','#C77D4B','#9DB08C','#8FA7BF','#C58F9B'],col=i=>C[i%6],$=id=>document.getElementById(id);
+const f=x=>(Math.round(x*100)/100).toString().replace('.',',');
+const AL=[['fcfs','FIFO / FCFS','Non-preemptive'],['sjf','SJF','Non-preemptive'],['srtf','SRTF','Preemptive'],['rr','Round Robin','Preemptive']];
+let rows=[];
+function draw(){$('rows').innerHTML=rows.map((r,i)=>`<tr><td><b>P${i+1}</b></td><td><input type="number" min="0" max="99" value="${r[0]}" data-i="${i}" data-j="0" aria-label="AT P${i+1}"></td><td><input type="number" min="1" max="99" value="${r[1]}" data-i="${i}" data-j="1" aria-label="BT P${i+1}"></td><td><button class="x" data-del="${i}" aria-label="Hapus P${i+1}">Hapus</button></td></tr>`).join('');$('add').disabled=rows.length>=6}
+function sync(){$('ql').hidden=$('al').value!=='rr'}
+function load(i){const s=S[i];rows=s.d.map(x=>[...x]);$('al').value=s.a;if(s.q)$('q').value=s.q;sync();draw();document.querySelectorAll('.c').forEach((b,j)=>b.classList.toggle('on',i===j));$('nt').innerHTML=`<div class="note"><b>Konsep.</b> ${s.i}</div>`;run()}
+function sim(ps,al,q){const n=ps.length,rem=ps.map(p=>p.bt),st=Array(n).fill(-1),ct=Array(n).fill(0),seen=[],Q=[],tk=[];let t=0,cur=-1,u=0,fin=0,busy=0;
+while(fin<n&&t<3000){ps.forEach((p,i)=>{if(p.at<=t&&!seen[i]){seen[i]=1;Q.push(i)}});
+const rd=ps.map((p,i)=>i).filter(i=>ps[i].at<=t&&rem[i]>0),best=g=>rd.reduce((a,b)=>g(b)<g(a)?b:a);
+if(al==='rr'){if(cur>=0&&u>=q){Q.push(cur);cur=-1}if(cur<0&&Q.length){cur=Q.shift();u=0}}
+else if(al==='fcfs'){if(cur<0&&rd.length)cur=best(i=>ps[i].at*1e4+i)}
+else if(al==='sjf'){if(cur<0&&rd.length)cur=best(i=>ps[i].bt*1e4+ps[i].at*100+i)}
+else cur=rd.length?best(i=>rem[i]*1e4+(i===cur?0:100)+i):-1;
+if(cur<0)tk.push('idle');else{if(st[cur]<0)st[cur]=t;rem[cur]--;u++;busy++;tk.push(cur);if(!rem[cur]){ct[cur]=t+1;fin++;cur=-1}}t++}
+return{tk,st,ct,busy,T:t}}
+function calc(ps,r){const m=ps.map((p,i)=>{const tat=r.ct[i]-p.at;return{st:r.st[i],ct:r.ct[i],tat,wt:tat-p.bt,rt:r.st[i]-p.at}}),av=k=>m.reduce((a,x)=>a+x[k],0)/m.length;
+let sw=0;r.tk.forEach((l,t)=>{if(t&&l!=='idle'&&r.tk[t-1]!=='idle'&&l!==r.tk[t-1])sw++});
+return{m,wt:av('wt'),tat:av('tat'),rt:av('rt'),mx:Math.max(...m.map(x=>x.wt)),sw,util:r.busy/r.T*100,idle:r.T-r.busy}}
+function run(){$('err').textContent='';const ps=[];
+for(let i=0;i<rows.length;i++){const at=+rows[i][0],bt=+rows[i][1];if(rows[i][0]===''||rows[i][1]===''||!Number.isInteger(at)||at<0||at>99||!Number.isInteger(bt)||bt<1||bt>99){$('err').textContent=`Data P${i+1} tidak valid: AT harus bilangan bulat 0–99 dan BT 1–99.`;return}ps.push({at,bt})}
+if(!ps.length){$('err').textContent='Tambahkan minimal satu proses.';return}
+const al=$('al').value,q=+$('q').value;if(al==='rr'&&(!Number.isInteger(q)||q<1)){$('err').textContent='Quantum harus bilangan bulat minimal 1.';return}
+const r=sim(ps,al,q),c=calc(ps,r),T=r.T,m=c.m,n=ps.length,pre=al==='srtf'||al==='rr';
+const g=[];r.tk.forEach((l,t)=>{const x=g[g.length-1];if(x&&x[0]===l)x[2]=t+1;else g.push([l,t,t+1])});
+$('gt').innerHTML=g.map(s=>`<div class="seg ${s[0]==='idle'?'idle':''}" style="flex:${s[2]-s[1]};--c:${s[0]==='idle'?'':col(s[0])}">${s[0]==='idle'?'IDLE':'P'+(s[0]+1)}</div>`).join('');
+$('tk').innerHTML=[...new Set([0,...g.map(s=>s[2])])].map(t=>`<i style="left:${t/T*100}%">${t}</i>`).join('');
+$('ty').textContent=(pre?'Preemptive':'Non-preemptive')+(c.idle>0?', ada waktu idle':'');
+$('tl').innerHTML=[['Rata-rata WT',f(c.wt)],['Rata-rata TAT',f(c.tat)],['Rata-rata RT',f(c.rt)],['Utilisasi CPU',f(c.util)+'%'],['Waktu idle',c.idle],['Throughput',f(n/T)+' per satuan']].map(t=>`<div>${t[0]}<b>${t[1]}</b></div>`).join('');
+$('rs').innerHTML=m.map((x,i)=>`<tr><td><b>P${i+1}</b></td><td class="n">${ps[i].at}</td><td class="n">${ps[i].bt}</td><td class="n">${x.st}</td><td class="n">${x.ct}</td><td class="n">${x.tat}</td><td class="n">${x.wt}</td><td class="n">${x.rt}</td></tr>`).join('')+`<tr><td><b>Rata-rata</b></td><td colspan="4"></td><td class="n"><b>${f(c.tat)}</b></td><td class="n"><b>${f(c.wt)}</b></td><td class="n"><b>${f(c.rt)}</b></td></tr>`;
+// Fitur 2: langkah perhitungan
+const sj=(k)=>`(${m.map(x=>x[k]).join(' + ')}) ÷ ${n}`;
+$('stp').innerHTML=m.map((x,i)=>`<p><b>P${i+1}</b>: CT = ${x.ct}. TAT = CT − AT = ${x.ct} − ${ps[i].at} = ${x.tat}. WT = TAT − BT = ${x.tat} − ${ps[i].bt} = ${x.wt}. RT = ST − AT = ${x.st} − ${ps[i].at} = ${x.rt}.</p>`).join('')+
+`<p><b>Rata-rata WT</b> = ${sj('wt')} = ${f(c.wt)}</p><p><b>Rata-rata TAT</b> = ${sj('tat')} = ${f(c.tat)}</p><p><b>Rata-rata RT</b> = ${sj('rt')} = ${f(c.rt)}</p><p><b>Waktu idle</b> = ${T} − ${r.busy} = ${c.idle}. <b>Utilisasi CPU</b> = ${r.busy} ÷ ${T} × 100% = ${f(c.util)}%</p>`+(pre?'<p class="mu">Pada algoritma preemptive, ST adalah saat proses pertama kali memegang CPU, dan WT dihitung dari TAT − BT karena proses dapat menunggu lebih dari sekali (Silberschatz dkk., 2018).</p>':'');
+// Fitur 1: perbandingan algoritma
+const res=AL.map(([k,nm,ty])=>{const rr=sim(ps,k,Math.max(1,q||3));return{k,nm:k==='rr'?`${nm} (q=${Math.max(1,q||3)})`:nm,ty,c:calc(ps,rr)}});
+const mn=key=>Math.min(...res.map(x=>x.c[key])),B=(x,key)=>x.c[key]===mn(key)?' b':'';
+$('cmp').innerHTML=res.map(x=>`<tr class="${x.k===al?'sel':''}"><td>${x.nm}</td><td>${x.ty}</td><td class="n${B(x,'wt')}">${f(x.c.wt)}</td><td class="n${B(x,'tat')}">${f(x.c.tat)}</td><td class="n${B(x,'rt')}">${f(x.c.rt)}</td><td class="n${B(x,'mx')}">${x.c.mx}</td><td class="n${B(x,'sw')}">${x.c.sw}</td><td class="n">${f(x.c.util)}%</td></tr>`).join('');
+const win=key=>res.filter(x=>x.c[key]===mn(key)).map(x=>x.nm).join(', ');
+$('cc').innerHTML=`<b>Kesimpulan data ini.</b> WT rata-rata terendah: ${win('wt')} (${f(mn('wt'))}). Response time terendah: ${win('rt')} (${f(mn('rt'))}). WT maksimum terendah: ${win('mx')} (${mn('mx')}). Algoritma terbaik bergantung pada metrik yang dipilih dan pada data yang dipakai.`;
+// Fitur 3: deteksi convoy effect (hanya FCFS)
+const cv=$('cv');cv.innerHTML='';
+if(al==='fcfs'){const by={};ps.forEach((p,j)=>{if(m[j].wt<=0)return;let b=-1;ps.forEach((o,i)=>{if(i!==j&&m[i].st<m[j].st&&m[i].ct>p.at&&o.bt>=2*p.bt&&(b<0||o.bt>ps[b].bt))b=i});if(b>=0)(by[b]=by[b]||[]).push(j)});
+const ks=Object.keys(by);
+if(ks.length){const sjf=res.find(x=>x.k==='sjf').c.wt;cv.innerHTML=`<div class="al"><b>Convoy effect terdeteksi</b> (Tanenbaum &amp; Bos, 2015; Sambath dkk., 2020).<ul>${ks.map(b=>`<li>${by[b].map(j=>'P'+(j+1)).join(', ')} tertahan di belakang P${+b+1} (BT ${ps[b].bt}), padahal waktu prosesnya paling sedikit setengahnya.</li>`).join('')}</ul>Rata-rata WT FCFS ${f(c.wt)}${sjf<c.wt?`, sedangkan SJF pada data yang sama ${f(sjf)}`:''}.</div>`}
+else cv.innerHTML='<div class="al ok">Convoy effect tidak terdeteksi pada data ini: tidak ada proses pendek yang menunggu di belakang proses jauh lebih panjang.</div>'}
+$('out').hidden=false}
+$('sc').innerHTML=S.map((s,i)=>`<button class="c" data-s="${i}"><span class="tag">${s.k}</span><b>${s.n}</b><span class="mu">${{fcfs:'FCFS',rr:'Round Robin q='+s.q,srtf:'SRTF'}[s.a]}, ${s.d.length} proses</span></button>`).join('');
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.s!==undefined)load(+b.dataset.s);if(b.dataset.del!==undefined){rows.splice(+b.dataset.del,1);draw()}});
+$('add').onclick=()=>{if(rows.length<6){rows.push([0,1]);draw()}};$('rst').onclick=()=>{rows=[[0,1]];draw();$('out').hidden=true;$('nt').innerHTML='';document.querySelectorAll('.c').forEach(b=>b.classList.remove('on'))};
+$('go').onclick=run;$('al').onchange=sync;
+$('rows').addEventListener('input',e=>{const t=e.target;if(t.dataset.i!==undefined)rows[+t.dataset.i][+t.dataset.j]=t.value});
+load(0);
+</script></body></html>
